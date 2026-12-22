@@ -1,14 +1,12 @@
-DROP TABLE IF EXISTS passwords;
-DROP TABLE IF EXISTS users;
-
-CREATE TABLE users (
+-- Safe to run on an existing installation. It does not delete user data.
+CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE passwords (
+CREATE TABLE IF NOT EXISTS passwords (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     site_name VARCHAR(255) NOT NULL,
@@ -17,3 +15,7 @@ CREATE TABLE passwords (
     iv VARCHAR(32) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE passwords ADD COLUMN IF NOT EXISTS category VARCHAR(80) NOT NULL DEFAULT 'Personal';
+ALTER TABLE passwords ADD COLUMN IF NOT EXISTS site_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE passwords ADD COLUMN IF NOT EXISTS favorite BOOLEAN NOT NULL DEFAULT FALSE;

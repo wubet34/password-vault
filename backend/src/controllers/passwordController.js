@@ -7,6 +7,9 @@ async function createPassword(req, res) {
       site_name,
       site_username,
       password,
+      category,
+      site_url,
+      favorite,
     } = req.body
 
     const userId = req.userId
@@ -21,15 +24,18 @@ async function createPassword(req, res) {
 
     const result = await db.query(
       `INSERT INTO passwords
-       (user_id, site_name, site_username, encrypted_pass, iv)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, site_name, site_username, created_at`,
+       (user_id, site_name, site_username, encrypted_pass, iv, category, site_url, favorite)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING id, site_name, site_username, category, site_url, favorite, created_at`,
       [
         userId,
         site_name,
         site_username || '',
         encrypted,
         iv,
+        category || 'Personal',
+        site_url || '',
+        Boolean(favorite),
       ]
     )
 
@@ -57,6 +63,9 @@ async function getPasswords(req, res) {
          site_username,
          encrypted_pass,
          iv,
+         category,
+         site_url,
+         favorite,
          created_at
        FROM passwords
        WHERE user_id = $1
@@ -68,6 +77,9 @@ async function getPasswords(req, res) {
       id: row.id,
       site_name: row.site_name,
       site_username: row.site_username,
+      category: row.category || 'Personal',
+      site_url: row.site_url || '',
+      favorite: Boolean(row.favorite),
       password: decrypt(
         row.encrypted_pass,
         row.iv
@@ -93,6 +105,9 @@ async function updatePassword(req, res) {
       site_name,
       site_username,
       password,
+      category,
+      site_url,
+      favorite,
     } = req.body
 
     const userId = req.userId
@@ -125,14 +140,20 @@ async function updatePassword(req, res) {
          site_name = $1,
          site_username = $2,
          encrypted_pass = $3,
-         iv = $4
-       WHERE id = $5
-       AND user_id = $6`,
+         iv = $4,
+         category = $5,
+         site_url = $6,
+         favorite = $7
+       WHERE id = $8
+       AND user_id = $9`,
       [
         site_name,
         site_username || '',
         encrypted,
         iv,
+        category || 'Personal',
+        site_url || '',
+        Boolean(favorite),
         id,
         userId,
       ]

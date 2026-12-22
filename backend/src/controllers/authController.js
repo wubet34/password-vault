@@ -5,7 +5,8 @@ import db from '../config/db.js'
 
 async function register(req, res) {
   try {
-    const { email, password } = req.body
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+    const { password } = req.body
 
     if (!email || !password) {
       return res.status(400).json({
@@ -39,8 +40,15 @@ async function register(req, res) {
       [email, passwordHash]
     )
 
+    const token = jwt.sign(
+      { userId: result.rows[0].id },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    )
+
     res.status(201).json({
       message: 'Registered',
+      token,
       user: result.rows[0],
     })
   } catch (err) {
@@ -54,7 +62,8 @@ async function register(req, res) {
 
 async function login(req, res) {
   try {
-    const { email, password } = req.body
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+    const { password } = req.body
 
     if (!email || !password) {
       return res.status(400).json({
